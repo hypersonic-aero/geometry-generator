@@ -93,3 +93,5 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
+  - Von Karman body: von-karman.md
+  - Wavy walls: perturbation.md

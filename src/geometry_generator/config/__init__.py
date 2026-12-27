@@ -5,6 +5,7 @@ from geometry_generator.config.geometry import (
     GeometryConfig,
     PlateConfig,
     TangentOgiveConfig,
+    VonKarmanConfig,
     WedgeConfig,
 )
 from geometry_generator.config.moldline import (
@@ -14,18 +15,23 @@ from geometry_generator.config.moldline import (
     load_config,
     load_geometry,
 )
-from geometry_generator.config.templates import GEOMETRY_TEMPLATES
+from geometry_generator.config.perturbation import ModeConfig, PerturbationConfig
+from geometry_generator.config.templates import GEOMETRY_TEMPLATES, geometry_template
 
 __all__ = [
     "ConeConfig",
     "GEOMETRY_TEMPLATES",
     "GeometryConfig",
     "GeometryFileConfig",
+    "ModeConfig",
     "OutputConfig",
+    "PerturbationConfig",
     "PlateConfig",
     "PointsConfig",
     "TangentOgiveConfig",
+    "VonKarmanConfig",
     "WedgeConfig",
+    "geometry_template",
     "load_config",
     "load_geometry",
 ]

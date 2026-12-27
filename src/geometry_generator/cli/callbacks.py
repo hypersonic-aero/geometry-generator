@@ -17,6 +17,7 @@ def version_callback(value: bool) -> None:
     """Print the installed package version and exit."""
 
     if value:
+        # version comes from the __version__ variable in the package (defined in geometry_generator/__init__.py)
         typer.echo(f"geometry-generator {__version__}")
         raise typer.Exit()
 

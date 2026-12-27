@@ -294,6 +294,30 @@ class BluntedTangentOgive:
 
         return kappa
 
+    def curvature_derivative(self, s: ArrayLike) -> NDArray[np.float64]:
+        """Return the rate of change of the curvature along the wall, d(kappa)/ds.
+
+        Every piece (nose arc, ogive arc, cylinder) has constant curvature, so the
+        rate is 0 everywhere; the jumps at the junctions are not rates.
+
+        Args:
+            s: Arc length(s) in [0, total_length].
+
+        Returns:
+            Array of zeros [1/m^2] with the shape of s.
+
+        Raises:
+            ValueError: If any s lies outside [0, total_length].
+        """
+
+        # validate inputs
+        s_arr = check_arc_length(s, self.total_length)
+
+        # constant curvature on each piece
+        dkappa_ds = np.zeros_like(s_arr)
+
+        return dkappa_ds
+
     def sharp_profile(
         self, x_end: float, n_points: int
     ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:

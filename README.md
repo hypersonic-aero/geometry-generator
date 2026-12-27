@@ -1,6 +1,7 @@
 # geometry-generator
 
 Exact 2D profiles of canonical high-speed test geometries, and a CLI that writes their moldlines.
+Any of them can carry a smooth Fourier wall perturbation (a wavy wall).
 
 [![Test](https://github.com/hypersonic-aero/geometry-generator/actions/workflows/test.yml/badge.svg)](https://github.com/hypersonic-aero/geometry-generator/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/hypersonic-aero/geometry-generator/branch/main/graph/badge.svg)](https://codecov.io/gh/hypersonic-aero/geometry-generator)
@@ -43,6 +44,25 @@ moldline = sample_moldline(cone, [84, 200])
 write_moldline(moldline, "cone.dat")
 ```
 
+A wavy wall: the body moved along its normal by a Fourier series with smooth ramps.
+Its parameter s stays the smooth body's arc length.
+
+```python
+from geometry_generator import FourierMode, PerturbedProfile, WallPerturbation, arc_length_at_x
+
+# waves of 4 mm and 50 um from x = 0.1 to 0.2 m, 10 mm ramps at both ends
+s_start, s_end = arc_length_at_x(cone, [0.1, 0.2])
+waves = WallPerturbation(
+    modes=(FourierMode(amplitude=50e-6, wavelength=4e-3),),
+    s_start=float(s_start),
+    s_end=float(s_end),
+    ramp_length=0.01,
+)
+wavy = PerturbedProfile(base=cone, perturbation=waves)
+x, y = wavy.point(0.15)             # exact points, tangents, normals, curvature
+print(wavy.metadata)                # perturbed range and wave scales, for meshing
+```
+
 **CLI:**
 
 ```bash
@@ -50,13 +70,16 @@ geometry plate init            # write geometry.toml (blunted flat plate)
 geometry wedge init            # write geometry.toml (planar blunted wedge)
 geometry cone init             # write geometry.toml (sphere-cone)
 geometry tangent-ogive init    # write geometry.toml (blunted tangent ogive)
+geometry von-karman init       # write geometry.toml (blunted von Karman ogive, cut)
+geometry cone init --wavy      # the same, with a wavy wall ([geometry.perturbation])
 
 geometry cone run              # write the moldline next to geometry.toml
 ```
 
 Every geometry type writes `geometry.toml`. flow-theory and grid-generator read the
 body from it (`geometry = "geometry.toml"` in their configs), so a case defines its
-body once.
+body once. With `--wavy`, `init` adds a `[geometry.perturbation]` table: the wall is
+then wavy wherever the body is read.
 
 ## Documentation
 

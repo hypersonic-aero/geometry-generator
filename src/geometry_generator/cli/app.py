@@ -15,11 +15,10 @@ from geometry_generator.cli.cmd_geometry import GEOMETRY_HELP, build_geometry_ap
 # --------------------------------------------------
 app = typer.Typer(
     name="geometry",
-    help="Generate moldlines of canonical test geometries.",
+    help="Generate moldlines and surfaces of various geometries.",
     no_args_is_help=True,
     add_completion=False,
 )
-
 
 # --------------------------------------------------
 # register callbacks
@@ -49,7 +48,6 @@ def main(
     """Generate moldlines of canonical test geometries."""
 
     del version, verbose
-
 
 # --------------------------------------------------
 # register one command group per geometry type: geometry <type> init / run

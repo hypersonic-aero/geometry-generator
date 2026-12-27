@@ -11,7 +11,7 @@ from typing import Annotated
 
 import typer
 
-from geometry_generator.config import GEOMETRY_TEMPLATES, load_config
+from geometry_generator.config import geometry_template, load_config
 from geometry_generator.moldline import sample_moldline
 from geometry_generator.writers import write_moldline
 
@@ -24,6 +24,7 @@ GEOMETRY_HELP: dict[str, str] = {
     "wedge": "Planar blunted wedge: circular nose plus a straight body.",
     "cone": "Sphere-cone geometry.",
     "tangent-ogive": ("Spherically blunted tangent ogive, optional cylinder."),
+    "von-karman": "Spherically blunted von Karman ogive, cut with a flat base.",
 }
 
 
@@ -64,6 +65,17 @@ def build_geometry_app(geometry_type: str) -> typer.Typer:
             bool,
             typer.Option("--force", "-f", help="Overwrite an existing configuration."),
         ] = False,
+        wavy: Annotated[
+            bool,
+            typer.Option(
+                "--wavy",
+                # \\[ keeps rich from reading [geometry.perturbation] as markup
+                help=(
+                    "Make the wall wavy: add a \\[geometry.perturbation] table (Fourier "
+                    "waves with smooth ramps) and the points that resolve them."
+                ),
+            ),
+        ] = False,
     ) -> None:
         """Create a starter configuration."""
 
@@ -74,7 +86,8 @@ def build_geometry_app(geometry_type: str) -> typer.Typer:
 
         # write and validate the starter configuration
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(GEOMETRY_TEMPLATES[geometry_type], encoding="utf-8")
+        template = geometry_template(geometry_type, wavy=wavy)
+        output.write_text(template, encoding="utf-8")
         load_config(output, expected_type=geometry_type)
 
         typer.echo(f"Created: {output}")
@@ -108,8 +121,20 @@ def build_geometry_app(geometry_type: str) -> typer.Typer:
             typer.echo(f"error: {error}", err=True)
             raise typer.Exit(code=1) from None
 
-        # report
+        # report (a wavy wall: where its waves are, and any count raised for them)
         typer.echo(f"Generated {geometry_type} moldline: {moldline.s.size} points")
+        perturbation = geometry_config.geometry.perturbation
+        if perturbation is not None:
+            typer.echo(
+                f"Wavy wall: x = {perturbation.x_start:.6g} to {perturbation.x_end:.6g} m, "
+                f"{len(perturbation.modes)} mode(s)"
+            )
+            points_per_wavelength = geometry_config.points.points_per_wavelength
+            for count_name, n_points in geometry_config.raised_counts().items():
+                typer.echo(
+                    f"{count_name} raised to {n_points} for the waves "
+                    f"(points_per_wavelength = {points_per_wavelength})"
+                )
         typer.echo(f"Wrote: {output_path}")
 
     return geometry_app
