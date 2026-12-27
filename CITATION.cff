@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "geometry-generator"
+abstract: "Exact 2D profiles of canonical high-speed test geometries"
+type: software
+authors:
+  - family-names: "Hader"
+    given-names: "Christoph"
+    orcid: "https://orcid.org/0000-0002-0956-000X"
+repository-code: "https://github.com/hypersonic-aero/geometry-generator"
+url: "https://hypersonic-aero.github.io/geometry-generator"
+license: GPL-3.0-or-later
+keywords:
+  - geometry
+  - blunted plate
+  - blunted cone
+  - ogive
+  - computational fluid dynamics
+  - hypersonics
